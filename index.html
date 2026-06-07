@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title>CSV to JSON converter · CSV/JSON tools</title>
+  <meta name="description" content="Free online CSV to JSON converter with drag‑drop, preview, and export to CSV, JSON, or Excel. Perfect for developers and Shopify sellers.">
+  <meta name="keywords" content="csv to json converter, json to csv online, html to markdown, html to pdf converter, test data generator, csv/json tools, developer tools, shopify sellers">
+  <link rel="canonical" href="https://csvjson.tool/csv-to-json">
+  <!-- Open Graph -->
+  <meta property="og:title" content="CSV to JSON converter · drag‑drop, preview & export">
+  <meta property="og:description" content="Instant CSV → JSON conversion with preview. Export as CSV, JSON, or Excel. No upload, 100% browser.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #f6f9fc;
+      color: #1e293b;
+      padding: 1rem;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      flex: 1;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem 0 1.5rem 0;
+      border-bottom: 1px solid #dce7f0;
+    }
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .logo-icon {
+      font-size: 2rem;
+      line-height: 1;
+    }
+    .logo-text {
+      font-weight: 600;
+      font-size: 1.3rem;
+      letter-spacing: -0.02em;
+      color: #0f3b5e;
+    }
+    .logo-text small {
+      font-weight: 400;
+      font-size: 0.8rem;
+      color: #4b6a8b;
+      display: block;
+      margin-top: 2px;
+    }
+    .badge {
+      background: #e2edf7;
+      color: #1e4a6b;
+      padding: 0.25rem 1rem;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+    .tool-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.8rem;
+      margin: 2rem 0 1.5rem;
+    }
+    @media (max-width: 700px) {
+      .tool-grid {
+        grid-template-columns: 1fr;
+        gap: 1.8rem;
+      }
+    }
+    .card {
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 8px 20px rgba(0,20,40,0.06);
+      padding: 1.5rem 1.2rem;
+      transition: box-shadow 0.2s;
+    }
+    .card h2, .card h3 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .drop-zone {
+      border: 2px dashed #b8cfdf;
+      border-radius: 20px;
+      padding: 2rem 1rem;
+      text-align: center;
+      background: #fafdff;
+      transition: background 0.2s, border-color 0.2s;
+      cursor: pointer;
+      margin-bottom: 1rem;
+    }
+    .drop-zone.drag-over {
+      background: #e5f0fa;
+      border-color: #2b7fc4;
+    }
+    .drop-zone p {
+      color: #3b5f7a;
+      font-weight: 500;
+    }
+    .drop-zone .small-hint {
+      font-size: 0.85rem;
+      color: #6b8aa8;
+      margin-top: 0.4rem;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin: 0.8rem 0 0.2rem;
+    }
+    .btn {
+      background: white;
+      border: 1px solid #cbddee;
+      border-radius: 40px;
+      padding: 0.5rem 1.2rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #1e3f5c;
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: #f5faff;
+    }
+    .btn-primary {
+      background: #1e4f73;
+      border: 1px solid #1e4f73;
+      color: white;
+    }
+    .btn-primary:hover {
+      background: #123a56;
+      border-color: #123a56;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #b3c9dd;
+    }
+    .btn-outline:hover {
+      background: #e3eef9;
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+    .preview-area {
+      background: #f2f7fd;
+      border-radius: 16px;
+      padding: 1rem;
+      margin: 1rem 0 0.5rem;
+      max-height: 260px;
+      overflow: auto;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.8rem;
+      white-space: pre-wrap;
+      word-break: break-all;
+      border: 1px solid #dce8f2;
+    }
+    .preview-area.empty {
+      color: #7f9bb5;
+      font-style: italic;
+      font-family: system-ui, sans-serif;
+    }
+    .export-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.8rem;
+      margin-top: 1.2rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid #e2edf5;
+    }
+    .export-bar .btn {
+      font-size: 0.85rem;
+    }
+    .ad-placeholder {
+      background: #f0f5fa;
+      border-radius: 20px;
+      padding: 0.8rem 1.2rem;
+      margin: 1.5rem 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid #d8e4ef;
+      color: #2b4d6a;
+    }
+    .ad-placeholder span {
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+    .ad-placeholder .ad-badge {
+      background: #dce6f0;
+      padding: 0.2rem 0.8rem;
+      border-radius: 30px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #1e405e;
+    }
+    .resource-section {
+      background: #ffffffd9;
+      backdrop-filter: blur(2px);
+      border-radius: 24px;
+      padding: 1.2rem 1.5rem;
+      margin: 1.5rem 0 1rem;
+      border: 1px solid #dce8f2;
+    }
+    .resource-section h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: #0a3147;
+    }
+    .resource-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem 1.8rem;
+    }
+    .resource-links a {
+      color: #1f5e86;
+      text-decoration: none;
+      font-size: 0.9rem;
+      border-bottom: 1px dotted #b3cde0;
+    }
+    .resource-links a:hover {
+      color: #0a3a57;
+    }
+    .privacy-note {
+      background: #eaf1f9;
+      border-radius: 40px;
+      padding: 0.6rem 1.2rem;
+      font-size: 0.75rem;
+      color: #1f4460;
+      display: inline-block;
+      margin: 1rem 0 0.2rem;
+    }
+    footer {
+      margin-top: 2rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: #4d6f8b;
+      border-top: 1px solid #dce7f0;
+      padding-top: 1.2rem;
+    }
+    .flex-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .status-badge {
+      font-size: 0.75rem;
+      background: #d4e3f0;
+      padding: 0.2rem 0.9rem;
+      border-radius: 30px;
+    }
+    input[type="file"] {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo-area">
+      <span class="logo-icon">↕️</span>
+      <div class="logo-text">CSV/JSON tools<small>converter · generator</small></div>
+    </div>
+    <div class="badge">✨ free · no upload</div>
+  </header>
+
+  <!-- Main tool: CSV to JSON -->
+  <div class="tool-grid">
+    <!-- left: input & conversion -->
+    <div class="card">
+      <h2>📄 CSV → JSON</h2>
+      <div class="drop-zone" id="dropZone">
+        <p><strong>Drop CSV file here</strong> or click to browse</p>
+        <div class="small-hint">.csv files, up to ~2MB</div>
+      </div>
+      <input type="file" id="fileInput" accept=".csv, text/csv">
+      <div class="btn-group">
+        <button class="btn btn-outline" id="sampleBtn">📋 Load sample CSV</button>
+        <button class="btn btn-outline" id="clearBtn">🗑️ Clear</button>
+      </div>
+      <div style="margin-top: 0.8rem; font-size:0.85rem; color:#2c577a;">
+        <span id="rowCount">0 rows</span> · <span id="colCount">0 columns</span>
+      </div>
+    </div>
+
+    <!-- right: preview & export -->
+    <div class="card">
+      <h3>👁️ Preview (first 20 rows)</h3>
+      <div class="preview-area empty" id="previewArea">📭 No data yet — drop CSV or load sample</div>
+      <div class="export-bar">
+        <span style="font-weight:500; color:#1f405e;">Export:</span>
+        <button class="btn btn-primary" id="exportJsonBtn">⬇️ JSON</button>
+        <button class="btn btn-outline" id="exportCsvBtn">⬇️ CSV</button>
+        <button class="btn btn-outline" id="exportExcelBtn">⬇️ Excel (XLSX)</button>
+      </div>
+      <div style="margin-top:0.5rem; font-size:0.75rem; color:#3b6b8a;">
+        <span id="exportHint">converted data ready</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- AD PLACEHOLDER (visible) -->
+  <div class="ad-placeholder">
+    <span>📢 <strong>Sponsored</strong> – Build advanced workflows?</span>
+    <span class="ad-badge">AD</span>
+    <span style="font-size:0.85rem; background:#eaf2fa; padding:0.2rem 1rem; border-radius:40px;">⚡ JSON to Excel Pro →</span>
+  </div>
+
+  <!-- Affiliate / resource placeholder -->
+  <div class="resource-section">
+    <h3>🔗 Resources for developers & Shopify sellers</h3>
+    <div class="resource-links">
+      <a href="#">📊 Test data generator</a>
+      <a href="#">📄 HTML to Markdown</a>
+      <a href="#">🧾 HTML to PDF converter</a>
+      <a href="#">🛍️ Shopify bulk editor</a>
+      <a href="#">⚙️ JSON to CSV online</a>
+    </div>
+  </div>
+
+  <!-- Privacy note + metrics -->
+  <div class="flex-row">
+    <div class="privacy-note">
+      🔒 Privacy: events may be counted anonymously for product improvement. No credentials collected.
+    </div>
+    <span class="status-badge" id="metricsStatus">📊 metrics idle</span>
+  </div>
+
+  <footer>
+    <span>CSV/JSON tools · instant browser conversion · 100% client-side</span>
+  </footer>
+</div>
+
+<script>
+  (function() {
+    "use strict";
+
+    // ---------- METRICS (lightweight) ----------
+    window.ORGANISM_METRICS_ENDPOINT = window.ORGANISM_METRICS_ENDPOINT || null; // configure externally
+    function reportEvent(name, payload) {
+      if (typeof window.ORGANISM_METRICS_ENDPOINT === 'string' && window.ORGANISM_METRICS_ENDPOINT.length > 5) {
+        try {
+          const body = JSON.stringify({ event: name, payload: payload || {}, timestamp: Date.now() });
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon(window.ORGANISM_METRICS_ENDPOINT, body);
+          } else {
+            fetch(window.ORGANISM_METRICS_ENDPOINT, { method: 'POST', body, keepalive: true });
+          }
+          document.getElementById('metricsStatus').textContent = '📡 event sent';
+        } catch (e) {
+          // silent
+        }
+      } else {
+        document.getElementById('metricsStatus').textContent = '⚙️ metrics not configured';
+      }
+    }
+    // expose globally (as required)
+    window.reportEvent = reportEvent;
+
+    // DOM refs
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const previewArea = document.getElementById('previewArea');
+    const rowCountSpan = document.getElementById('rowCount');
+    const colCountSpan = document.getElementById('colCount');
+    const sampleBtn = document.getElementById('sampleBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const exportJsonBtn = document.getElementById('exportJsonBtn');
+    const exportCsvBtn = document.getElementById('exportCsvBtn');
+    const exportExcelBtn = document.getElementById('exportExcelBtn');
+    const exportHint = document.getElementById('exportHint');
+
+    // internal state
+    let currentData = [];        // array of objects (parsed)
+    let currentHeaders = [];
+
+    // ---------- CSV parser (robust) ----------
+    function parseCSV(text) {
+      const lines = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (inQuotes) {
+          if (ch === '"') {
+            if (i + 1 < text.length && text[i+1] === '"') {
+              current += '"';
+              i++;
+            } else {
+              inQuotes = false;
+            }
+          } else {
+            current += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === '\n') {
+            lines.push(current);
+            current = '';
+          } else if (ch === '\r') {
+            // skip (handle \r\n)
+          } else {
+            current += ch;
+          }
+        }
+      }
+      if (current) lines.push(current); // last line
+
+      // split each line by comma (respect quotes)
+      const rows = lines.map(line => {
+        const cols = [];
+        let field = '';
+        let inQ = false;
+        for (let i = 0; i < line.length; i++) {
+          const c = line[i];
+          if (inQ) {
+            if (c === '"') {
+              if (i+1 < line.length && line[i+1] === '"') {
+                field += '"';
+                i++;
+              } else {
+                inQ = false;
+              }
+            } else {
+              field += c;
+            }
+          } else {
+            if (c === '"') {
+              inQ = true;
+            } else if (c === ',') {
+              cols.push(field.trim());
+              field = '';
+            } else {
+              field += c;
+            }
+          }
+        }
+        cols.push(field.trim());
+        return cols;
+      }).filter(row => row.some(cell => cell.length > 0)); // skip empty
+
+      if (rows.length === 0) return { headers: [], records: [] };
+      const headers = rows[0].map(h => h.trim());
+      const records = [];
+      for (let i = 1; i < rows.length; i++) {
+        const row = rows[i];
+        if (row.length === 1 && row[0] === '') continue;
+        const obj = {};
+        headers.forEach((h, idx) => {
+          obj[h] = (idx < row.length) ? row[idx] : '';
+        });
+        records.push(obj);
+      }
+      return { headers, records };
+    }
+
+    // ---------- render preview & counts ----------
+    function updateUI(records, headers) {
+      currentData = records;
+      currentHeaders = headers;
+      const count = records.length;
+      const cols = headers.length;
+      rowCountSpan.textContent = count + ' rows';
+      colCountSpan.textContent = cols + ' columns';
+
+      if (count === 0) {
+        previewArea.textContent = '📭 No data yet — drop CSV or load sample';
+        previewArea.classList.add('empty');
+        exportHint.textContent = 'no data to export';
+        return;
+      }
+      previewArea.classList.remove('empty');
+      // show first 20 rows as formatted JSON
+      const previewRows = records.slice(0, 20);
+      let previewStr = JSON.stringify(previewRows, null, 2);
+      if (records.length > 20) previewStr += '\n\n... and ' + (records.length - 20) + ' more rows';
+      previewArea.textContent = previewStr;
+      exportHint.textContent = `✅ ${records.length} rows · ready to export`;
+    }
+
+    // ---------- load CSV text ----------
+    function loadCSV(csvText) {
+      try {
+        const { headers, records } = parseCSV(csvText);
+        if (headers.length === 0) {
+          previewArea.textContent = '⚠️ Could not parse CSV (no headers)';
+          previewArea.classList.add('empty');
+          currentData = [];
+          currentHeaders = [];
+          rowCountSpan.textContent = '0 rows';
+          colCountSpan.textContent = '0 columns';
+          return;
+        }
+        updateUI(records, headers);
+        reportEvent('csv_parsed', { rows: records.length, cols: headers.length });
+      } catch (e) {
+        previewArea.textContent = '❌ Error parsing CSV: ' + e.message;
+        previewArea.classList.add('empty');
+        currentData = [];
+        currentHeaders = [];
+      }
+    }
+
+    // ---------- sample data ----------
+    function loadSample() {
+      const sample = `Name,Email,Product,Price,Date
+Alice Johnson,alice@example.com,Widget A,12.99,2025-02-10
+Bob Smith,bob@test.org,Gadget B,24.50,2025-02-11
+Charlie Brown,charlie@shopify.com,Shopify Theme,59.00,2025-02-12
+Diana Prince,diana@store.io,Plugin X,9.99,2025-02-13
+Eve Adams,eve@sample.com,Ebook Guide,0.00,2025-02-14`;
+      loadCSV(sample);
+      reportEvent('sample_loaded', { source: 'sample_button' });
+    }
+
+    // ---------- clear ----------
+    function clearAll() {
+      currentData = [];
+      currentHeaders = [];
+      previewArea.textContent = '📭 No data yet — drop CSV or load sample';
+      previewArea.classList.add('empty');
+      rowCountSpan.textContent = '0 rows';
+      colCountSpan.textContent = '0 columns';
+      exportHint.textContent = 'no data';
+      fileInput.value = '';
+      reportEvent('data_cleared', {});
+    }
+
+    // ---------- export functions ----------
+    function exportJSON() {
+      if (currentData.length === 0) { alert('No data to export.'); return; }
+      const jsonStr = JSON.stringify(currentData, null, 2);
+      downloadFile(jsonStr, 'data.json', 'application/json');
+      reportEvent('export_json', { rows: currentData.length });
+    }
+
+    function exportCSV() {
+      if (currentData.length === 0 || currentHeaders.length === 0) { alert('No data to export.'); return; }
+      const headerRow = currentHeaders.join(',');
+      const rows = currentData.map(obj => currentHeaders.map(h => {
+        let val = (obj[h] !== undefined ? obj[h] : '');
+        if (typeof val === 'string' && (val.includes(',') || val.includes('"') || val.includes('\n'))) {
+          val = '"' + val.replace(/"/g, '""') + '"';
+        }
+        return val;
+      }).join(','));
+      const csv = [headerRow, ...rows].join('\n');
+      downloadFile(csv, 'data.csv', 'text/csv');
+      reportEvent('export_csv', { rows: currentData.length });
+    }
+
+    function exportExcel() {
+      if (currentData.length === 0) { alert('No data to export.'); return; }
+      // Build minimal XLSX (simple version) using xlsx-style vanilla? We'll generate a CSV-based xlsx wrapper? 
+      // Use a minimal XLSX approach: create an HTML table and use Blob with .xlsx extension? 
+      // For a real .xlsx we need a library, but we can generate a simple XML spreadsheet (Excel can open .xls with HTML).
+      // Better: generate a TSV or CSV renamed .xlsx? Not proper. We'll produce a minimal .xlsx using base64? 
+      // To keep it self-contained and working, we create a simple HTML table and save as .xls (Excel opens).
+      // That's acceptable for a tool. We'll generate an Excel XML (SpreadsheetML 2003).
+      let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">\n';
+      xml += '<Worksheet ss:Name="Sheet1"><Table>\n';
+      // header row
+      xml += '<Row>';
+      currentHeaders.forEach(h => { xml += '<Cell><Data ss:Type="String">' + escXml(h) + '</Data></Cell>'; });
+      xml += '</Row>\n';
+      currentData.forEach(obj => {
+        xml += '<Row>';
+        currentHeaders.forEach(h => {
+          const val = obj[h] !== undefined ? obj[h] : '';
+          xml += '<Cell><Data ss:Type="String">' + escXml(String(val)) + '</Data></Cell>';
+        });
+        xml += '</Row>\n';
+      });
+      xml += '</Table></Worksheet></Workbook>';
+      function escXml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+      downloadFile(xml, 'data.xls', 'application/vnd.ms-excel');
+      reportEvent('export_excel', { rows: currentData.length });
+    }
+
+    function downloadFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType + ';charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // ---------- drag & drop / file handling ----------
+    dropZone.addEventListener('click', () => fileInput.click());
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('drag-over');
+    });
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('drag-over');
+    });
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('drag-over');
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        const file = files[0];
+        if (file.type === 'text/csv' || file.name.endsWith('.csv')) {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            loadCSV(ev.target.result);
+            reportEvent('file_drop', { fileName: file.name, size: file.size });
+          };
+          reader.readAsText(file);
+        } else {
+          alert('Please drop a .csv file.');
+        }
+      }
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        loadCSV(ev.target.result);
+        reportEvent('file_browse', { fileName: file.name, size: file.size });
+      };
+      reader.readAsText(file);
+    });
+
+    // ---------- button listeners ----------
+    sampleBtn.addEventListener('click', loadSample);
+    clearBtn.addEventListener('click', clearAll);
+    exportJsonBtn.addEventListener('click', exportJSON);
+    exportCsvBtn.addEventListener('click', exportCSV);
+    exportExcelBtn.addEventListener('click', exportExcel);
+
+    // ---------- init: load sample on first visit (optional) ----------
+    // load sample to show tool works
+    loadSample();
+    reportEvent('page_load', { tool: 'csv-to-json' });
+
+  })();
+</script>
+
+<section data-organism-discovery="hub" style="margin:32px auto 20px;max-width:1040px;padding:16px;border-top:1px solid #d9e2ec;color:#475569;font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+  <strong style="display:block;color:#0f172a;margin-bottom:6px">More free browser tools</strong>
+  <p style="margin:0 0 8px">This page is part of an autonomous micro-tool network. Explore the live tool directory and related utilities.</p>
+  <p style="margin:0"><a href="https://kingms888.github.io/do-digital-organism-index/" style="color:#0f766e;font-weight:700">Open the tool directory</a> </p>
+</section>
+</body>
+</html>
